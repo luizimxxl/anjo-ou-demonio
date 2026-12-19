@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><title>Anjo ou Demônio</title>
+<style>
+body{margin:0;background:#0d0d1a;color:#fff;font-family:Arial;text-align:center;overflow:hidden}
+#hud{font-size:18px;font-weight:bold;padding:6px}
+#barra{width:600px;height:18px;margin:3px auto;border:3px solid #fff;border-radius:14px;background:linear-gradient(to right,#4db8ff 50%,#c00 50%);position:relative}
+#marca{position:absolute;top:-4px;width:8px;height:22px;background:#fff;border-radius:4px}
+#xpbarra{width:600px;height:13px;margin:3px auto;background:#333;border:2px solid #a0f;border-radius:10px}
+#xpfill{height:100%;width:0;background:#c44dff;border-radius:8px}
+canvas{display:block;margin:auto;border:3px solid #fff;border-radius:10px}
+#inventario{display:flex;justify-content:center;gap:5px;margin:7px auto;width:980px}
+.item{background:#1d1d38;border:2px solid #555;border-radius:12px;padding:5px 2px;font-size:16px;font-weight:bold;flex:1}
+.item.tem{border-color:gold;background:#2b2b4d}
+.item small{display:block;font-size:11px;color:#ccc;font-weight:normal;white-space:nowrap}
+#inicio,#cartas,#perfil,#invTela,#fim,#bauTela,#loja{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;text-align:center;padding:10px;box-sizing:border-box}
+#inicio{background:linear-gradient(to right,#7ec8f7,#cfefff 42%,#2b2b4d 50%,#5a0d0d 58%,#2b0000)}
+#cartas,#perfil,#invTela,#fim,#loja{background:rgba(0,0,0,.88);display:none}
+#bauTela{background:rgba(0,0,0,.82);display:none;z-index:7}
+#inicio h1{font-size:56px;text-shadow:3px 3px #000,0 0 28px gold;margin:4px}
+#versus{font-size:96px;line-height:1.1}
+.botao{font-size:25px;font-weight:bold;padding:13px 34px;margin:8px;border-radius:18px;border:0;cursor:pointer}
+.botao:hover{transform:scale(1.06)}
+#btnAnjo{background:#fff;color:#000;box-shadow:0 0 24px #fff}
+#btnDemonio{background:#c00;color:#fff;box-shadow:0 0 24px #f00}
+.armaBtn{background:#fff;color:#222;line-height:1.35}
+.carta{background:linear-gradient(#fff8dc,#ffe27a);color:#222;width:580px;padding:12px;margin:7px;border-radius:18px;font-size:22px;font-weight:bold;cursor:pointer;border:4px solid #d4a017;text-align:left}
+.carta small{display:block;font-size:17px;font-weight:normal;margin-top:4px;line-height:1.4}
+.carta.rara{background:linear-gradient(#dcefff,#8ec9ff);border-color:#2196f3}
+.carta.epica{background:linear-gradient(#f3dcff,#c98cff);border-color:#9c27b0;box-shadow:0 0 22px #c44dff}
+#aviso{position:fixed;top:105px;left:4%;right:4%;font-size:28px;font-weight:bold;background:rgba(180,0,0,.88);padding:14px;border-radius:16px;display:none;z-index:6;text-shadow:2px 2px #000;box-sizing:border-box}
+.caixa{background:linear-gradient(#2b2b4d,#17172b);border:4px solid gold;border-radius:24px;padding:16px 26px;width:840px;max-width:96vw;max-height:94vh;overflow:hidden;font-size:19px;line-height:1.45;box-sizing:border-box}
+.caixa hr{border:1px solid #555;margin:8px 0}
+.duasColunas{display:grid;grid-template-columns:1fr 1fr;gap:8px 34px;text-align:left}
+.linhaPerfil{display:flex;justify-content:space-between;gap:12px}
+#invCentro{display:grid;grid-template-columns:150px 1fr 150px;gap:12px;align-items:center;margin:8px 0}
+.slot{background:#1d1d38;border:3px solid #555;border-radius:16px;padding:10px 4px;font-size:38px;cursor:pointer;margin:8px 0}
+.slot.tem{border-color:gold;background:#33335e;box-shadow:0 0 12px rgba(255,215,0,.5)}
+.slot.vazio{opacity:.38;filter:grayscale(1)}
+.slot small{display:block;font-size:13px;color:#ddd}
+#personagem{font-size:130px;line-height:1.15;text-shadow:0 0 30px rgba(255,215,0,.45)}
+#mochilaGrade,#lootGrade{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:10px 0}
+.invItem{background:#1d1d38;border:3px solid #555;border-radius:14px;padding:9px 2px;font-size:30px;cursor:pointer;position:relative}
+.invItem.tem{border-color:#4db8ff;background:#26365e}
+.invItem.raro{border-color:#c44dff;background:#3a245e}
+.invItem small{display:block;font-size:11px;color:#ddd}
+.qtd{position:absolute;top:2px;right:6px;font-size:15px;color:gold;font-weight:bold}
+#invDetalhe{background:#101024;border:2px solid #888;border-radius:14px;padding:10px;font-size:18px;min-height:56px}
+#bauIcone{font-size:140px;text-shadow:0 0 45px gold}
+#bauTexto{font-size:34px;font-weight:bold;text-shadow:2px 2px #000}
+.ouro{color:gold}
+.lojaItem{background:#1d1d38;border:3px solid #555;border-radius:16px;padding:12px;margin:8px;width:520px;text-align:left}
+.lojaItem b{font-size:22px}
+.lojaItem button{float:right;font-size:18px;font-weight:bold;padding:8px 16px;border-radius:12px;border:0;cursor:pointer;background:gold}
+</style></head><body>
+<div id="hud">❤️ Vida: 100 | ⭐ Nível: 1 | ⏱️ 0:00</div>
+<div id="barra"><div id="marca"></div></div>
+<div id="xpbarra"><div id="xpfill"></div></div>
+<canvas id="tela" width="960" height="450"></canvas>
+<div id="inventario"></div>
+<p style="margin:2px">WASD: andar | SHIFT: arrancada | Rodinha: zoom | I: inventário | P: perfil | L: loja</p>
+<div id="aviso"></div>
+<div id="inicio"><div id="versus">😇 ⚔️ 😈</div>
+<h1 id="titulo">ANJO ou DEMÔNIO</h1>
+<p id="sub" style="font-size:22px;text-shadow:2px 2px #000;font-weight:bold">Transforme o mapa em céu... ou em inferno</p>
+<div id="botoes"><button class="botao" id="btnAnjo">😇 JOGAR DE ANJO</button>
+<button class="botao" id="btnDemonio">😈 JOGAR DE DEMÔNIO</button></div>
+<button class="botao" style="background:gold" onclick="abrirLoja()">🛒 LOJINHA - Ouro guardado: <span id="ouroLojaInicio">0</span></button>
+<p id="salvoInfo" style="font-size:16px;color:#ddd"></p></div>
+<div id="cartas"><h1 style="margin:4px">⭐ SUBIU DE NÍVEL! Monte sua build</h1><div id="opcoes"></div></div>
+<div id="perfil"><div class="caixa" id="perfilCaixa"></div><p style="margin:6px">Aperte P pra voltar</p></div>
+<div id="invTela"><div class="caixa" id="invCaixa"></div><p style="margin:6px">Clica num item pra ver os detalhes · Aperte I pra voltar</p></div>
+<div id="loja"><div class="caixa" id="lojaCaixa"></div><p style="margin:6px">Aperte L pra voltar</p></div>
+<div id="bauTela"><div id="bauIcone">🧰</div><div id="bauTexto">Abrindo o baú...</div></div>
+<div id="fim"><div class="caixa" id="fimCaixa"></div></div>
+<script>
+const c=document.getElementById('tela'),x=c.getContext('2d'),MUNDO=3200;
+let save=JSON.parse(localStorage.getItem('anjoDemonioSave')||'{"ouroBanco":0,"upVida":0,"upDano":0,"upIma":0,"upPocao":0}');
+function salvar(){localStorage.setItem('anjoDemonioSave',JSON.stringify(save))}
+let vida=100,vidaMax=100,pontos=0,mortos=0,tiro=0,balanca=0,chefaoFinal=false,defesa=0;
+let lado='anjo',armaInicial='arco',nivel=1,xp=0,xpPrecisa=8,pausado=true,comecou=false;
+let tempo=0,invencivelAte=0,arrancada=0,angOrbita=0,ultimoRaio=0,ultimaAura=0,nota=0,ultimaOnda=0;
+let veloc=5.8,tiroRapido=270,dano=2,tiros=1,ima=160,alcance=780,zoom=.78,evoluida=false,ultimaPocao=0;
+let tremor=0,andando=false,passo=0,coletados=[],comboGema=0,ultimaGema=0;
+let armas={principal:1,orbita:0,raio:0,aura:0};
+let pedras={fogo:0,raio:0,gelo:0};
+let setPecas={capacete:false,peitoral:false,botas:false,asas:false};
+let mochila={ouro:0,pocao:0,pergaminho:0};
+let jogador={x:MUNDO/2,y:MUNDO/2},teclas={},balas=[],tirosInimigo=[],inimigos=[],gemas=[],particulas=[],raios=[],baus=[],numeros=[],cortes=[],drops=[],audio=null;
+const RECEITA={arco:{pedra:'raio',nome:'⚡ ARCO DA TEMPESTADE',icone:'⚡'},espada:{pedra:'fogo',nome:'🔥 ESPADA INFERNAL',icone:'🔥'},cajado:{pedra:'gelo',nome:'❄️ CAJADO GLACIAL',icone:'❄️'}};
+function nomeArma(){return evoluida?RECEITA[armaInicial].nome:{arco:'🏹 Arco',cajado:'🧙 Cajado',espada:'⚔️ Espada'}[armaInicial]}
+function bonusBalanca(){let f=Math.abs(balanca)/100;return {dano:1+f*.6,vel:1+f*.15,def:Math.floor(f*3)}}
+function verificarEvolucao(){if(evoluida)return;let r=RECEITA[armaInicial];
+if(armas.principal>=5&&pedras[r.pedra]>=3){evoluida=true;dano+=5;tiros+=1;coletados.push(r.nome);tremor=14;
+aviso('🌟 EVOLUIU! '+r.nome+' 🌟 Dano +5, +1 projétil/corte, efeito da pedra dobrado','rgba(120,0,160,.94)',6000);
+som(660,.2,'sine',.14);setTimeout(()=>som(990,.2,'sine',.14),220);setTimeout(()=>som(1320,.5,'sine',.14),440);atualizarInventario()}}
+function algumaTelaAberta(){return ['cartas','perfil','invTela','bauTela','fim','loja'].some(id=>document.getElementById(id).style.display=='flex')}
+function tentarDespausar(){if(!algumaTelaAberta()&&comecou)pausado=false}
+function som(f,d,t,v){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=t||'square';o.frequency.value=f*(0.97+Math.random()*0.06);g.gain.setValueAtTime(v||.05,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}
+const MUSICA=[262,330,392,523,392,330,294,392];
+setInterval(()=>{if(comecou&&!pausado){som(MUSICA[nota%8]*(lado=='anjo'?1:.75),.35,'triangle',.026);if(inimigos.length>14)som(131,.3,'sawtooth',.018);nota++}},420);
+addEventListener('wheel',e=>{if(comecou){zoom=Math.max(.5,Math.min(1.5,zoom+(e.deltaY<0?.07:-.07)))}},{passive:true});
+function aviso(txt,cor,ms){let a=document.getElementById('aviso');a.textContent=txt;a.style.background=cor||'rgba(180,0,0,.88)';a.style.display='block';clearTimeout(a._t);a._t=setTimeout(()=>a.style.display='none',ms||3600)}
+function atualizarInventario(){let iconeArma=evoluida?RECEITA[armaInicial].icone:armaInicial=='arco'?'🏹':armaInicial=='cajado'?'🧙':'⚔️';
+function item(icone,nome,n){return '<div class="item'+(n?' tem':'')+'">'+icone+(n?' <span style="color:gold">Nv.'+n+'</span>':'')+'<small>'+nome+'</small></div>'}
+document.getElementById('inventario').innerHTML=item(iconeArma,(evoluida?'EVOLUÍDA ⭐':armaInicial+' ⭐'),armas.principal)+item('↺','bumerangue',armas.orbita)+item('⚡','raio do céu',armas.raio)+item('🔥','aura',armas.aura)+item('🔥','pedra fogo',pedras.fogo)+item('⚡','pedra raio',pedras.raio)+item('❄️','pedra gelo',pedras.gelo)+item('⛑️','capacete',setPecas.capacete?1:0)+item('🛡️','peitoral',setPecas.peitoral?1:0)+item('🥾','botas',setPecas.botas?1:0)+item('🕊️','asas',setPecas.asas?1:0)}
+document.getElementById('ouroLojaInicio').textContent=save.ouroBanco;
+document.getElementById('salvoInfo').textContent='Ouro no banco: '+save.ouroBanco+' · ❤️ +'+(save.upVida*25)+' vida · ⚔️ +'+save.upDano+' dano · 🧲 +'+(save.upIma*30)+' ímã · 🧪 +'+save.upPocao+' poção inicial';
+function abrirLoja(){let l=document.getElementById('loja');if(l.style.display=='flex'){l.style.display='none';tentarDespausar();return}pausado=true;
+let itens=[['❤️ Vida permanente','+25 vida máxima em toda partida',50,'upVida'],['⚔️ Dano permanente','+1 dano em toda partida',80,'upDano'],['🧲 Ímã permanente','+30 alcance do ímã em toda partida',40,'upIma'],['🧪 Poção inicial','Começa com +1 poção',30,'upPocao']];
+document.getElementById('lojaCaixa').innerHTML='<b style="font-size:32px">🛒 LOJINHA PERMANENTE</b><br><span class="ouro">● Ouro no banco: '+save.ouroBanco+'</span><br><small>Compra uma vez, vale pra sempre, mesmo fechando o jogo.</small><hr>'+itens.map(it=>'<div class="lojaItem"><b>'+it[0]+'</b> <span style="color:#aaa">Nv.'+save[it[3]]+'</span><br><small>'+it[1]+'</small><button onclick="comprar(\''+it[3]+'\','+(it[2]+save[it[3]]*it[2])+')">Comprar por '+(it[2]+save[it[3]]*it[2])+' ouro</button><div style="clear:both"></div></div>').join('')+'<button class="botao" style="background:gold" onclick="abrirLoja()">Fechar loja</button>';
+l.style.display='flex'}
+function comprar(chave,preco){if(save.ouroBanco<Math.max(preco,30)){aviso('💰 Falta ouro! Mata chefão e abre baú.','rgba(120,80,0,.9)',2500);return}save.ouroBanco-=preco;save[chave]++;salvar();som(1320,.3,'sine',.12);abrirLoja();atualizarInventario()}function escolherLado(e){lado=e;
+document.getElementById('titulo').textContent='Escolha sua arma inicial';
+document.getElementById('sub').textContent='Cada arma evolui com uma pedra. Olha a receita.';
+document.getElementById('botoes').innerHTML=
+'<button class="botao armaBtn" onclick="comecar(\'arco\')">🏹 ARCO<br><small>Dano 2 · Velocidade 5.8<br>⚡ Evolui com Pedra de Raio</small></button>'+
+'<button class="botao armaBtn" onclick="comecar(\'cajado\')">🧙 CAJADO<br><small>Dano 5 · Explode em volta<br>❄️ Evolui com Pedra de Gelo</small></button>'+
+'<button class="botao armaBtn" onclick="comecar(\'espada\')">⚔️ ESPADA<br><small>Dano 7 · Vida 150<br>🔥 Evolui com Pedra de Fogo</small></button>'}
+function comecar(arma){armaInicial=arma;comecou=true;pausado=false;
+vidaMax=100+save.upVida*25;dano=2+save.upDano;ima=160+save.upIma*30;mochila.pocao=save.upPocao;
+if(arma=='arco'){dano=2+save.upDano;tiroRapido=270;veloc=5.8;alcance=780}
+if(arma=='cajado'){dano=5+save.upDano;tiroRapido=620;veloc=5.2;alcance=700}
+if(arma=='espada'){dano=7+save.upDano;tiroRapido=480;veloc=6.2;alcance=0;vidaMax=150+save.upVida*25}
+vida=vidaMax;
+document.getElementById('inicio').style.display='none';som(lado=='anjo'?880:220,.4,'sine',.12);
+atualizarInventario();
+let r=RECEITA[arma];
+aviso('🎯 Objetivo: arma Nv.5 + pedra de '+r.pedra+' Nv.3 = '+r.nome+' · Balança alta = mais dano, mas horda mais brava','rgba(40,40,120,.88)',6000)}
+document.getElementById('btnAnjo').onclick=()=>escolherLado('anjo');
+document.getElementById('btnDemonio').onclick=()=>escolherLado('demonio');
+function linha(a,b){return '<div class="linhaPerfil"><span>'+a+'</span><b>'+b+'</b></div>'}
+function mostrarPerfil(){let min=Math.floor(tempo/60),seg=Math.floor(tempo%60);
+let pecas=(setPecas.capacete?1:0)+(setPecas.peitoral?1:0)+(setPecas.botas?1:0)+(setPecas.asas?1:0);
+let r=RECEITA[armaInicial];let bb=bonusBalanca();
+document.getElementById('perfilCaixa').innerHTML=
+'<div style="font-size:54px;line-height:1.1">'+(lado=='anjo'?'😇':'😈')+'</div>'+
+'<b style="font-size:30px">'+(lado=='anjo'?'ANJO':'DEMÔNIO')+' DE '+armaInicial.toUpperCase()+'</b><hr>'+
+'<div class="duasColunas"><div>'+
+linha('⭐ Nível',nivel)+linha('❤️ Vida',vida+' / '+vidaMax)+
+linha('⚔️ Dano',Math.round((dano+armas.principal-1)*bb.dano)+' <small>(balança x'+bb.dano.toFixed(2)+')</small>')+linha('🛡️ Defesa',defesa+bb.def)+
+linha('👟 Velocidade',(veloc*bb.vel).toFixed(1))+linha('👹 Mortos',mortos)+
+linha('⏱️ Tempo',min+':'+(seg<10?'0':'')+seg)+linha('🏆 Pontos',pontos)+
+linha('<span class="ouro">●</span> Ouro',mochila.ouro+' · Banco: '+save.ouroBanco)+
+linha('🧪 Poções guardadas',mochila.pocao)+
+'</div><div><b>'+nomeArma()+'</b>'+
+linha('⭐ Nível da arma',armas.principal+' / 5')+
+linha(evoluida?'🌟 EVOLUÍDA':'🎯 Receita',evoluida?'sim':'pedra de '+r.pedra+' '+pedras[r.pedra]+' / 3')+
+'<b>🛡️ Set ('+pecas+'/4)</b>'+
+linha((setPecas.capacete?'✅':'⬜')+' ⛑️ Capacete','+2 dano +2 def')+
+linha((setPecas.peitoral?'✅':'⬜')+' 🛡️ Peitoral','+50 vida +5 def')+
+linha((setPecas.botas?'✅':'⬜')+' 🥾 Botas','+veloc +1 def')+
+linha((setPecas.asas?'✅':'⬜')+' 🕊️ Asas','arrancada +1 def')+
+'<b>💎 Pedras</b>'+
+linha('🔥 Fogo','Nível '+pedras.fogo)+linha('⚡ Raio','Nível '+pedras.raio)+
+linha('❄️ Gelo','Nível '+pedras.gelo)+'</div></div>'}
+function itensInventario(){let r=RECEITA[armaInicial];
+return [
+{icone:evoluida?r.icone:armaInicial=='arco'?'🏹':armaInicial=='cajado'?'🧙':'⚔️',nome:evoluida?'EVOLUÍDA':armaInicial+' ⭐',nivel:armas.principal,tem:true,raro:true,detalhe:'<b>'+nomeArma()+' nível '+armas.principal+'</b> · Dano: '+(dano+armas.principal-1)+(evoluida?' · 🌟 Evoluída!':' · 🎯 Evolui: arma Nv.5 + pedra de '+r.pedra+' Nv.3')},
+{icone:'↺',nome:'bumerangue',nivel:armas.orbita,tem:armas.orbita>0,detalhe:'<b>↺ Bumerangues nível '+armas.orbita+'</b> · Giram em volta machucando quem encosta.'},
+{icone:'⚡',nome:'raio do céu',nivel:armas.raio,tem:armas.raio>0,detalhe:'<b>⚡ Raio do céu nível '+armas.raio+'</b> · Cai raio nos bichos sozinho.'},
+{icone:'🔥',nome:'aura',nivel:armas.aura,tem:armas.aura>0,detalhe:'<b>🔥 Aura nível '+armas.aura+'</b> · Queima quem chegar perto.'},
+{icone:'🔥',nome:'pedra fogo',nivel:pedras.fogo,tem:pedras.fogo>0,detalhe:'<b>🔥 Pedra de Fogo nível '+pedras.fogo+'</b> · Bicho pega fogo.'+(armaInicial=='espada'?' 🎯 É a pedra da evolução da espada!':'')},
+{icone:'⚡',nome:'pedra raio',nivel:pedras.raio,tem:pedras.raio>0,detalhe:'<b>⚡ Pedra de Raio nível '+pedras.raio+'</b> · Dano pula pro bicho do lado.'+(armaInicial=='arco'?' 🎯 É a pedra da evolução do arco!':'')},
+{icone:'❄️',nome:'pedra gelo',nivel:pedras.gelo,tem:pedras.gelo>0,detalhe:'<b>❄️ Pedra de Gelo nível '+pedras.gelo+'</b> · Bicho fica lento.'+(armaInicial=='cajado'?' 🎯 É a pedra da evolução do cajado!':'')},
+{icone:'<span class="ouro">●</span>',nome:'ouro',nivel:mochila.ouro,tem:mochila.ouro>0,detalhe:'<b><span class="ouro">●</span> Ouro: '+mochila.ouro+'</b> · Vai pro banco quando morrer. Gasta na lojinha.'},
+{icone:'🧪',nome:'poção',nivel:mochila.pocao,tem:mochila.pocao>0,detalhe:'<b>🧪 Poção x'+mochila.pocao+'</b> · Bebe sozinho quando a vida cair abaixo de 30%.'},
+{icone:'📜',nome:'pergaminho',nivel:mochila.pergaminho,tem:mochila.pergaminho>0,detalhe:'<b>📜 Pergaminho x'+mochila.pergaminho+'</b> · Guardado na mochila.'}]}
+function slotEquip(icone,nome,tem,detalhe){return '<div class="slot '+(tem?'tem':'vazio')+'" onclick="verTexto(\''+detalhe+'\')">'+(tem?icone:'❓')+'<small>'+nome+'</small></div>'}
+function verTexto(t){document.getElementById('invDetalhe').innerHTML=t;som(900,.08,'sine',.05)}
+function mostrarInventario(){let itens=itensInventario();
+let grade=itens.map((it,i)=>'<div class="invItem'+(it.tem?(it.raro?' raro':' tem'):'')+'" onclick="verItem('+i+')">'+it.icone+(it.nivel?'<span class="qtd">'+it.nivel+'</span>':'')+'<small>'+it.nome+'</small></div>').join('');
+document.getElementById('invCaixa').innerHTML='<b style="font-size:30px">🎒 INVENTÁRIO</b> · '+(lado=='anjo'?'😇 Anjo':'😈 Demônio')+' · ⭐ '+nivel+' · ❤️ '+vida+'/'+vidaMax+' · ⚔️ '+(dano+armas.principal-1)+' · 🛡️ '+defesa+'<div id="invCentro"><div>'+
+slotEquip('⛑️','capacete',setPecas.capacete,setPecas.capacete?'⛑️ Capacete do Set: +2 dano, +2 defesa':'❓ Capacete vazio: mata chefão pra cair.')+
+slotEquip('🥾','botas',setPecas.botas,setPecas.botas?'🥾 Botas do Set: corre mais, +1 defesa':'❓ Botas vazias: mata chefão pra cair.')+
+'</div><div id="personagem">'+(lado=='anjo'?'😇':'😈')+'<div style="font-size:44px">'+(evoluida?RECEITA[armaInicial].icone:armaInicial=='arco'?'🏹':armaInicial=='cajado'?'🧙':'⚔️')+'</div></div><div>'+
+slotEquip('🕊️','asas',setPecas.asas,setPecas.asas?'🕊️ Asas do Set: arrancada rápida, +1 defesa':'❓ Asas vazias: mata chefão pra cair.')+
+slotEquip('🛡️','peitoral',setPecas.peitoral,setPecas.peitoral?'🛡️ Peitoral do Set: +50 vida, +5 defesa':'❓ Peitoral vazio: mata chefão pra cair.')+
+'</div></div><b>🎒 Mochila da caçada</b><div id="mochilaGrade">'+grade+'</div><div id="invDetalhe">Clica num equipamento ou item pra ver os detalhes.</div>'}
+function verItem(i){let it=itensInventario()[i];verTexto(it.tem?it.detalhe:'<b>'+it.nome+'</b> · Você ainda não tem. Mata chefão e abre baú.')}
+onkeydown=e=>{teclas[e.key.toLowerCase()]=true;if(e.key==' ')e.preventDefault();
+if(e.key=='+'||e.key=='=')zoom=Math.min(1.5,zoom+.08);
+if(e.key=='-')zoom=Math.max(.5,zoom-.08);
+if(e.key.toLowerCase()=='l'){let l=document.getElementById('loja');if(l.style.display=='flex'){l.style.display='none';tentarDespausar()}else if(!comecou||pausado&&!comecou){abrirLoja()}else{abrirLoja()}}
+if(e.key.toLowerCase()=='p'&&comecou){let p=document.getElementById('perfil');if(p.style.display=='flex'){p.style.display='none';tentarDespausar()}else{mostrarPerfil();p.style.display='flex';pausado=true}}
+if(e.key.toLowerCase()=='i'&&comecou){let p=document.getElementById('invTela');if(p.style.display=='flex'){p.style.display='none';tentarDespausar()}else{mostrarInventario();p.style.display='flex';pausado=true}}};
+onkeyup=e=>teclas[e.key.toLowerCase()]=false;
+let arvores=[],detalhes=[];
+for(let i=0;i<170;i++)arvores.push({x:Math.random()*MUNDO,y:Math.random()*MUNDO,s:.7+Math.random()*.7});
+for(let i=0;i<420;i++)detalhes.push({x:Math.random()*MUNDO,y:Math.random()*MUNDO,t:Math.random()});
+function nasce(final,angForcado){let ang=angForcado!==undefined?angForcado:Math.random()*6.28;
+let chefao=final||Math.random()<.035;let tipo='normal',sorte=Math.random();
+if(!chefao&&tempo>35&&sorte<.16)tipo='tanque';else if(!chefao&&tempo>50&&sorte<.32)tipo='cuspidor';else if(!chefao&&sorte<.55)tipo='rapido';
+let multBalanca=1+Math.abs(balanca)/100*.5;
+let hp=(final?240:chefao?32+tempo/4:tipo=='tanque'?48+tempo/2:tipo=='cuspidor'?13+tempo/8:tipo=='rapido'?4+tempo/18:7+tempo/10)*multBalanca;
+inimigos.push({x:jogador.x+Math.cos(ang)*820,y:jogador.y+Math.sin(ang)*820,vida:hp,vidaMax:hp,chefao:chefao,final:final,tipo:tipo,queimandoAte:0,lentoAte:0,ultQueima:0,piscouAte:0,empurraX:0,empurraY:0,nasceu:Date.now()+Math.random()*1000,vel:final?1.4:tipo=='tanque'?1.05:tipo=='rapido'?3.3:1.95,ultOrb:0,ultCuspe:0})}
+setInterval(()=>{if(comecou&&!pausado)nasce(false)},720);
+setInterval(()=>{if(comecou&&!pausado&&tempo>40)nasce(false)},1100);
+function ganharPedra(){let tipos=['fogo','raio','gelo'];let p=tipos[Math.floor(Math.random()*3)];pedras[p]++;coletados.push({fogo:'🔥 Pedra de Fogo',raio:'⚡ Pedra de Raio',gelo:'❄️ Pedra de Gelo'}[p]);aviso({fogo:'🔥 Pedra de FOGO na arma!',raio:'⚡ Pedra de RAIO na arma!',gelo:'❄️ Pedra de GELO na arma!'}[p]+' (nível '+pedras[p]+')','rgba(90,0,140,.9)',4200);som(1568,.35,'sine',.12);atualizarInventario();verificarEvolucao()}
+function ganharPecaSet(){let faltam=[];if(!setPecas.capacete)faltam.push('capacete');if(!setPecas.peitoral)faltam.push('peitoral');if(!setPecas.botas)faltam.push('botas');if(!setPecas.asas)faltam.push('asas');
+if(!faltam.length||Math.random()>.18){ganharPedra();return}
+let peca=faltam[Math.floor(Math.random()*faltam.length)];
+if(peca=='capacete'){setPecas.capacete=true;dano+=2;defesa+=2;coletados.push('⛑️ Capacete do Set');aviso('⛑️ Caiu o CAPACETE do set! +dano +defesa','rgba(160,120,0,.92)',4200)}
+if(peca=='peitoral'){setPecas.peitoral=true;vidaMax+=50;vida+=50;defesa+=5;coletados.push('🛡️ Peitoral do Set');aviso('🛡️ Caiu o PEITORAL do set! +50 vida +defesa','rgba(160,120,0,.92)',4200)}
+if(peca=='botas'){setPecas.botas=true;veloc+=1.2;defesa+=1;coletados.push('🥾 Botas do Set');aviso('🥾 Caiu as BOTAS do set! Corre mais','rgba(160,120,0,.92)',4200)}
+if(peca=='asas'){setPecas.asas=true;defesa+=1;coletados.push('🕊️ Asas do Set');aviso('🕊️ Caiu as ASAS do set! Arrancada rápida','rgba(160,120,0,.92)',4200)}
+som(1046,.4,'sine',.13);atualizarInventario()}
+function pegarPocao(){if(vida<vidaMax){let cura=Math.min(40,vidaMax-vida);vida+=cura;numeros.push({x:jogador.x,y:jogador.y-55,txt:'+'+cura+' ❤️',life:50});return '🧪 Poção! Curou '+cura+' na hora'}mochila.pocao++;return '🧪 Poção guardada na mochila'}
+function abrirBau(){pausado=true;let tela=document.getElementById('bauTela'),icone=document.getElementById('bauIcone'),texto=document.getElementById('bauTexto');tela.style.display='flex';texto.textContent='Abrindo o baú...';let premios=['🔥','⚡','❄️','⛑️','🛡️','🥾','🕊️','🧪','📜'],giros=0;let roleta=setInterval(()=>{icone.textContent=premios[Math.floor(Math.random()*premios.length)];som(500+giros*45,.07,'square',.045);giros++;if(giros>16){clearInterval(roleta);let sorte=Math.random();function fechar(){tela.style.display='none';tentarDespausar()}if(sorte<.35){icone.textContent='💎';texto.textContent='💎 Pedra mágica!';setTimeout(()=>{fechar();ganharPedra()},900)}else if(sorte<.6){icone.textContent='🧪';coletados.push('🧪 Poção de vida');texto.textContent=pegarPocao();setTimeout(fechar,1100)}else if(sorte<.85){icone.innerHTML='<span class="ouro">●</span>';let ouro=15+Math.floor(Math.random()*25);mochila.ouro+=ouro;texto.textContent=ouro+' de ouro pra mochila!';setTimeout(fechar,1100)}else{icone.textContent='❤️';vida=Math.min(vidaMax,vida+60);texto.textContent='❤️ +60 de vida!';setTimeout(fechar,1100)}som(1568,.45,'sine',.13)}},85)}
+function pct(de,para){return '+'+Math.round((para/de-1)*100)+'%'}
+function subirNivel(){pausado=true;som(660,.15,'sine',.12);setTimeout(()=>som(1320,.35,'sine',.12),200);
+let danoAtual=dano+armas.principal-1;
+let lista=[
+['⭐ '+nomeArma()+' nível '+(armas.principal+1),'Dano: '+danoAtual+' → '+(danoAtual+1)+' ('+pct(danoAtual,danoAtual+1)+')<br>Velocidade de ataque: +22%'+(!evoluida&&armas.principal+1>=5?'<br>🎯 Nível 5! Falta a pedra pra evoluir':''),()=>armas.principal++,'rara'],
+[armaInicial=='espada'?'🌙 Corte mais largo e maior':'✌️ +1 projétil na arma inicial',armaInicial=='espada'?'Largura do corte: +30%<br>Alcance do corte: +22':'Projéteis: '+tiros+' → '+(tiros+1)+'<br>Dano total: '+pct(tiros,tiros+1),()=>tiros++,'epica'],
+['👟 Velocidade +','Velocidade: '+veloc.toFixed(1)+' → '+(veloc+.6).toFixed(1),()=>veloc+=.6,''],
+['💖 Vida máxima +30','Vida máxima: '+vidaMax+' → '+(vidaMax+30)+'<br>Cura 30 agora',()=>{vidaMax+=30;vida+=30},''],
+['❤️ Curar 40 de vida','Vida: '+vida+' → '+Math.min(vidaMax,vida+40),()=>vida=Math.min(vidaMax,vida+40),''],
+['🧲 Ímã de XP maior','Alcance do ímã: '+ima+' → '+(ima+70),()=>ima+=70,'']];
+if(armas.orbita==0)lista.push(['🆕 ↺ Bumerangues girando','2 bumerangues · Dano 3 por giro',()=>{armas.orbita=1;coletados.push('↺ Bumerangues')},'rara']);
+else if(armas.orbita<5)lista.push(['↺ Bumerangues nível '+(armas.orbita+1),'Bumerangues: '+(armas.orbita+1)+' → '+(armas.orbita+2),()=>armas.orbita++,'']);
+if(armas.raio==0)lista.push(['🆕 ⚡ Raio do céu','Dano 5 em área, cai sozinho',()=>{armas.raio=1;coletados.push('⚡ Raio do céu')},'rara']);
+else if(armas.raio<5)lista.push(['⚡ Raio do céu nível '+(armas.raio+1),'Raios: '+armas.raio+' → '+(armas.raio+1),()=>armas.raio++,'']);
+if(armas.aura==0)lista.push(['🆕 🔥 Aura que queima','Dano 1 a cada meio segundo, em volta de você',()=>{armas.aura=1;coletados.push('🔥 Aura')},'rara']);
+else if(armas.aura<5)lista.push(['🔥 Aura nível '+(armas.aura+1),'Dano: '+armas.aura+' → '+(armas.aura+1),()=>armas.aura++,'']);
+lista.sort(()=>Math.random()-.5);let div=document.getElementById('opcoes');div.innerHTML='';
+lista.slice(0,3).forEach(p=>{let d=document.createElement('div');d.className='carta '+p[3];d.innerHTML=p[0]+'<small>'+p[1]+'</small>';d.onclick=()=>{p[2]();document.getElementById('cartas').style.display='none';atualizarInventario();verificarEvolucao();tentarDespausar()};div.appendChild(d)});
+document.getElementById('cartas').style.display='flex'}function desenhaAsas(tipo,grande){let bate=Math.sin(Date.now()/120)*11,tam=grande?1.55:1;
+[-1,1].forEach(s=>{x.save();x.scale(s*tam,tam);x.translate(0,bate*(grande?.7:.45));
+if(tipo=='anjo'){x.fillStyle=grande?'#fff3b0':'#ffffff';x.strokeStyle=grande?'gold':'#b0bec5';x.lineWidth=3;x.beginPath();x.moveTo(8,-6);x.quadraticCurveTo(42,-38,58,-30);x.quadraticCurveTo(46,-16,54,-8);x.quadraticCurveTo(42,-2,48,8);x.quadraticCurveTo(30,12,10,10);x.closePath();x.fill();x.stroke()}
+else{x.fillStyle=grande?'#4a0000':'#6d1b1b';x.strokeStyle='#1a0000';x.lineWidth=3;x.beginPath();x.moveTo(8,-8);x.quadraticCurveTo(34,-36,58,-34);x.quadraticCurveTo(48,-20,56,-12);x.quadraticCurveTo(44,-12,46,0);x.quadraticCurveTo(34,-4,32,10);x.quadraticCurveTo(20,4,8,8);x.closePath();x.fill();x.stroke()}x.restore()})}
+function desenha(px,py,tipo){let balanco=andando?Math.abs(Math.sin(passo))*5:Math.sin(Date.now()/400)*2;
+x.save();x.translate(px,py);x.scale(1.25,1.25);
+if(evoluida){x.shadowBlur=26;x.shadowColor=RECEITA[armaInicial].pedra=='fogo'?'#ff6600':RECEITA[armaInicial].pedra=='raio'?'#ffff66':'#99e6ff'}
+x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(0,38,26-balanco,8,0,0,7);x.fill();x.translate(0,-balanco);desenhaAsas(tipo,setPecas.asas);
+x.fillStyle=lado=='anjo'?'#2e7d32':'#4a148c';x.beginPath();x.moveTo(-19,34);x.lineTo(-13,4);x.lineTo(13,4);x.lineTo(19,34);x.fill();
+if(setPecas.peitoral){x.fillStyle='#cfd8dc';x.beginPath();x.moveTo(-15,2);x.lineTo(15,2);x.lineTo(12,24);x.lineTo(-12,24);x.fill();x.fillStyle='gold';x.fillRect(-15,2,30,5);x.beginPath();x.arc(0,14,5,0,7);x.fill()}else{x.fillStyle='#8b5a2b';x.fillRect(-13,16,26,6)}
+if(setPecas.botas){x.fillStyle='#6d4c1f';x.fillRect(-18,32,14,8);x.fillRect(4,32,14,8);x.fillStyle='gold';x.fillRect(-18,32,14,3);x.fillRect(4,32,14,3)}
+if(tipo=='anjo'){x.fillStyle='#ffe0b3';x.beginPath();x.arc(0,-10,22,0,7);x.fill();if(!setPecas.capacete){x.strokeStyle='gold';x.lineWidth=5;x.beginPath();x.ellipse(0,-40,15,6,0,0,7);x.stroke()}}
+else{x.fillStyle='#8b0000';x.beginPath();x.moveTo(-17,-24);x.lineTo(-30,-47);x.lineTo(-4,-31);x.fill();x.beginPath();x.moveTo(17,-24);x.lineTo(30,-47);x.lineTo(4,-31);x.fill();x.fillStyle='#e33';x.beginPath();x.arc(0,-10,22,0,7);x.fill()}
+x.fillStyle='#000';x.beginPath();x.arc(-8,-13,3.5,0,7);x.fill();x.beginPath();x.arc(8,-13,3.5,0,7);x.fill();
+x.strokeStyle='#000';x.lineWidth=3;x.beginPath();if(tipo=='anjo')x.arc(0,-6,9,.2,Math.PI-.2);else{x.moveTo(-9,1);x.lineTo(9,1)}x.stroke();
+if(setPecas.capacete){x.fillStyle='#90a4ae';x.beginPath();x.arc(0,-13,24,Math.PI*1.02,Math.PI*1.98);x.fill();x.fillStyle='gold';x.fillRect(-25,-16,50,6);x.fillRect(-3,-40,6,12);x.strokeStyle='gold';x.lineWidth=4;x.beginPath();x.ellipse(0,-46,13,5,0,0,7);x.stroke()}
+if(armaInicial=='arco'){x.strokeStyle=evoluida?'#ffff66':'#8b5a2b';x.lineWidth=5;x.beginPath();x.arc(32,2,25,-1.2,1.2);x.stroke();x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(41,-20);x.lineTo(41,24);x.stroke()}
+if(armaInicial=='cajado'){x.strokeStyle='#8b5a2b';x.lineWidth=5;x.beginPath();x.moveTo(30,32);x.lineTo(39,-30);x.stroke();x.shadowBlur=16;x.shadowColor=evoluida?'#99e6ff':'#c44dff';x.fillStyle=evoluida?'#cceeff':'#e08cff';x.beginPath();x.arc(40,-37,10,0,7);x.fill();x.shadowBlur=0}
+if(armaInicial=='espada'){x.font='36px Arial';x.fillText(evoluida?'🔥':'⚔️',20,-14)}x.restore()}
+function desenhaMob(i,px,py){let esc=i.final?2.7:i.chefao?1.75:i.tipo=='tanque'?1.6:i.tipo=='rapido'?.85:1.05;let balanco=Math.abs(Math.sin((Date.now()+i.nasceu)/180))*4;let cor=Date.now()<i.piscouAte?'#ffffff':null;
+x.save();x.translate(px,py);x.scale(esc,esc);x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(0,38,26-balanco,8,0,0,7);x.fill();x.translate(0,-balanco);
+if(lado=='anjo'){desenhaAsas('demonio',i.final);x.fillStyle=cor||'#8b1a1a';x.beginPath();x.moveTo(-18,36);x.lineTo(-13,2);x.lineTo(13,2);x.lineTo(18,36);x.fill();x.fillStyle='#5d0000';x.beginPath();x.moveTo(-16,-24);x.lineTo(-29,-47);x.lineTo(-4,-31);x.fill();x.beginPath();x.moveTo(16,-24);x.lineTo(29,-47);x.lineTo(4,-31);x.fill();x.fillStyle=cor||(Date.now()<i.lentoAte?'#4fc3f7':'#e33');x.beginPath();x.arc(0,-10,22,0,7);x.fill();x.fillStyle='#ffeb3b';x.beginPath();x.arc(-8,-13,4,0,7);x.fill();x.beginPath();x.arc(8,-13,4,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.arc(-8,-13,2,0,7);x.fill();x.beginPath();x.arc(8,-13,2,0,7);x.fill();x.strokeStyle='#000';x.lineWidth=3;x.beginPath();x.moveTo(-9,2);x.lineTo(9,2);x.stroke();if(i.chefao){x.font='30px Arial';x.fillText('👑',-15,-52)}}
+else{desenhaAsas('anjo',i.final);x.fillStyle=cor||'#5d4037';x.beginPath();x.moveTo(-18,36);x.lineTo(-13,2);x.lineTo(13,2);x.lineTo(18,36);x.fill();x.fillStyle=cor||'#b0bec5';x.fillRect(-14,2,28,18);x.fillStyle=cor||'#ffcc99';x.beginPath();x.arc(0,-12,20,0,7);x.fill();x.fillStyle=cor||'#90a4ae';x.beginPath();x.arc(0,-17,21,Math.PI,0);x.fill();x.fillRect(-21,-19,42,6);x.fillStyle='#000';x.beginPath();x.arc(-7,-13,3.5,0,7);x.fill();x.beginPath();x.arc(7,-13,3.5,0,7);x.fill();x.strokeStyle='#000';x.lineWidth=3;x.beginPath();x.moveTo(-8,0);x.lineTo(8,0);x.stroke();x.font='30px Arial';x.fillText('🗡️',18,-10);if(i.final){x.strokeStyle='gold';x.lineWidth=6;x.beginPath();x.ellipse(0,-48,18,7,0,0,7);x.stroke()}else if(i.chefao){x.font='28px Arial';x.fillText('👑',-14,-42)}}x.restore()}
+function desenhaBumerangue(px,py){x.save();x.translate(px,py);x.rotate(Date.now()/90);x.fillStyle='#c98a3d';x.strokeStyle='#8b5a2b';x.lineWidth=3;x.beginPath();x.moveTo(0,-20);x.quadraticCurveTo(20,-6,14,16);x.quadraticCurveTo(4,4,-14,16);x.quadraticCurveTo(-20,-6,0,-20);x.fill();x.stroke();x.fillStyle='#e33';x.beginPath();x.arc(0,-8,4,0,7);x.fill();x.restore()}
+function machucar(i,d,daArma,empurrao){if(i.morto)return;d=d*bonusBalanca().dano;i.vida-=d;i.piscouAte=Date.now()+90;let ang=Math.atan2(i.y-jogador.y,i.x-jogador.x);let forca=(empurrao||4)*(i.chefao||i.tipo=='tanque'?.35:1);i.empurraX+=Math.cos(ang)*forca;i.empurraY+=Math.sin(ang)*forca;if(d>0)numeros.push({x:i.x+(Math.random()-.5)*30,y:i.y-45,txt:Math.round(d),life:38});for(let k=0;k<6;k++)particulas.push({x:i.x,y:i.y,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,life:22});
+if(daArma){let mult=evoluida?2:1;if(pedras.fogo)i.queimandoAte=Date.now()+2500*mult;if(pedras.gelo)i.lentoAte=Date.now()+1800*mult;if(pedras.raio){let outro=null,menor=190*mult;inimigos.forEach(o=>{if(o!==i&&!o.morto){let dist=Math.hypot(o.x-i.x,o.y-i.y);if(dist<menor){menor=dist;outro=o}}});if(outro){raios.push({x:outro.x,y:outro.y,life:10});outro.vida-=pedras.raio*2*mult;outro.piscouAte=Date.now()+90;if(outro.vida<=0&&!outro.morto)machucar(outro,0)}}}
+if(i.vida<=0&&!i.morto){i.morto=true;mortos++;pontos+=i.final?1000:i.chefao?100:i.tipo=='tanque'?50:10;if(i.chefao||i.final)tremor=Math.max(tremor,10);for(let k=0;k<22;k++)particulas.push({x:i.x,y:i.y,vx:(Math.random()-.5)*11,vy:(Math.random()-.5)*11,life:34});balanca=Math.max(-100,Math.min(100,balanca+(lado=='anjo'?-1:1)));gemas.push({x:i.x,y:i.y});let sorteDrop=Math.random();if(sorteDrop<.07)drops.push({x:i.x+18,y:i.y+12,tipo:'ouro'});else if(sorteDrop<.10)drops.push({x:i.x+18,y:i.y+12,tipo:'pocao'});else if(sorteDrop<.12)drops.push({x:i.x+18,y:i.y+12,tipo:'pergaminho'});if(i.tipo=='tanque')gemas.push({x:i.x+22,y:i.y},{x:i.x-22,y:i.y});if(i.chefao){gemas.push({x:i.x+25,y:i.y},{x:i.x-25,y:i.y});baus.push({x:i.x,y:i.y+35});setTimeout(ganharPecaSet,600)}som(i.chefao?150:250,.16,'sawtooth',.06);if(i.final)aviso('🏆 "Já foi humilhado no céu, agora aqui na terra." 🏆','rgba(160,120,0,.92)',5500)}}
+function tomarDano(d){let defTotal=defesa+bonusBalanca().def;vida-=Math.max(1,d-defTotal);invencivelAte=Date.now()+1000;tremor=10;som(110,.25,'sawtooth',.1)}
+function diferencaAngulo(a,b){let d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return Math.abs(d)}
+function mostrarFim(){save.ouroBanco+=mochila.ouro;salvar();
+let min=Math.floor(tempo/60),seg=Math.floor(tempo%60);
+let frase=evoluida?'evoluiu a arma e mesmo assim caiu, hein':armaInicial=='arco'?'esse arquinho tá com flecha de borracha':armaInicial=='cajado'?'esse cajado tá soltando bolha de sabão':'essa espada tá parecendo de plástico';
+let agrupado={};coletados.forEach(item=>agrupado[item]=(agrupado[item]||0)+1);
+let grade=Object.keys(agrupado).map(item=>{let partes=item.split(' '),icone=partes[0],nome=partes.slice(1).join(' ');return '<div class="invItem raro">'+icone+(agrupado[item]>1?'<span class="qtd">x'+agrupado[item]+'</span>':'')+'<small>'+nome+'</small></div>'}).join('');
+document.getElementById('fimCaixa').innerHTML='<b style="font-size:44px">FIM DE JOGO</b><br><i style="color:#ffe27a;font-size:23px">"Seu nooba, tem que treinar hein, '+frase+'"</i><hr><div class="duasColunas"><div>'+linha('⏱️ Sobreviveu',min+':'+(seg<10?'0':'')+seg)+linha('⭐ Nível',nivel)+'</div><div>'+linha('👹 Mortos',mortos)+linha('🏆 Pontos',pontos)+'</div></div>'+linha('<span class="ouro">●</span> Ouro levado pro banco',mochila.ouro)+' '+linha('💰 Banco total',save.ouroBanco)+'<hr><b>🎁 Loot coletado</b>'+(grade?'<div id="lootGrade">'+grade+'</div>':'<p>Nada dessa vez. Mata chefão e abre baú na próxima.</p>')+'<button class="botao" style="background:gold" onclick="location.reload()">🔄 JOGAR DE NOVO</button><button class="botao" style="background:#fff" onclick="location.reload()">🏠 TELA INICIAL</button>';
+document.getElementById('fim').style.display='flex'}
+function jogo(){requestAnimationFrame(jogo);if(pausado)return;tempo+=1/60;
+if(vida>0&&vida<vidaMax*.3&&mochila.pocao>0&&Date.now()-ultimaPocao>3000){ultimaPocao=Date.now();mochila.pocao--;let cura=Math.min(50,vidaMax-vida);vida+=cura;numeros.push({x:jogador.x,y:jogador.y-55,txt:'🧪 +'+cura,life:55});aviso('🧪 Bebeu a poção sozinho! +'+cura+' de vida','rgba(0,120,60,.9)',2200);som(700,.2,'sine',.1)}
+if(tempo-ultimaOnda>=60){ultimaOnda=tempo;aviso('🌊 "Amarra a calça aí que agora o cinto vai apertar, hein" 🌊');som(98,.7,'sawtooth',.14);for(let i=0;i<14;i++)nasce(false,i*6.28/14)}
+let v=veloc*bonusBalanca().vel;andando=false;
+if(teclas['shift']&&Date.now()-arrancada>(setPecas.asas?650:1500)){v=veloc*(setPecas.asas?3.8:3.2);arrancada=Date.now();som(500,.12,'sawtooth',.04)}
+if(teclas['arrowleft']||teclas['a']){jogador.x-=v;andando=true}
+if(teclas['arrowright']||teclas['d']){jogador.x+=v;andando=true}
+if(teclas['arrowup']||teclas['w']){jogador.y-=v;andando=true}
+if(teclas['arrowdown']||teclas['s']){jogador.y+=v;andando=true}
+if(andando)passo+=.28;jogador.x=Math.max(30,Math.min(MUNDO-30,jogador.x));jogador.y=Math.max(30,Math.min(MUNDO-30,jogador.y));
+let VW=960/zoom,VH=450/zoom;let camX=Math.max(0,Math.min(MUNDO-VW,jogador.x-VW/2));let camY=Math.max(0,Math.min(MUNDO-VH,jogador.y-VH/2));
+if(tremor>0){camX+=(Math.random()-.5)*tremor;camY+=(Math.random()-.5)*tremor;tremor*=.85;if(tremor<.4)tremor=0}
+if(Date.now()-tiro>tiroRapido/(0.8+armas.principal*0.28)&&inimigos.length){let perto=inimigos.reduce((a,b)=>Math.hypot(a.x-jogador.x,a.y-jogador.y)<Math.hypot(b.x-jogador.x,b.y-jogador.y)?a:b);let base=Math.atan2(perto.y-jogador.y,perto.x-jogador.x);
+if(armaInicial=='espada'){let raioCorte=125+armas.principal*14+(tiros-1)*22,largura=1.05+(tiros-1)*.32;cortes.push({ang:base,raio:raioCorte,largura:largura,life:13});som(650,.1,'sawtooth',.05);inimigos.slice().forEach(i=>{let dist=Math.hypot(i.x-jogador.x,i.y-jogador.y);let angI=Math.atan2(i.y-jogador.y,i.x-jogador.x);if(dist<raioCorte+28&&diferencaAngulo(angI,base)<largura)machucar(i,dano+armas.principal-1,true,11)});}
+else{let velBala=armaInicial=='cajado'?8.5:12;for(let i=0;i<tiros;i++){let ang=base+(i-(tiros-1)/2)*.18;balas.push({x:jogador.x,y:jogador.y,vx:Math.cos(ang)*velBala,vy:Math.sin(ang)*velBala,ang:ang})}som(armaInicial=='cajado'?500:900,.06,'square',.018)}tiro=Date.now()}
+if(armas.raio&&Date.now()-ultimoRaio>2600-armas.raio*350&&inimigos.length){ultimoRaio=Date.now();for(let n=0;n<armas.raio;n++){let alvo=inimigos[Math.floor(Math.random()*inimigos.length)];raios.push({x:alvo.x,y:alvo.y,life:14});inimigos.forEach(i=>{if(Math.hypot(i.x-alvo.x,i.y-alvo.y)<90)machucar(i,3+armas.raio*2)})}som(1400,.15,'sawtooth',.07)}
+if(armas.aura&&Date.now()-ultimaAura>500){ultimaAura=Date.now();inimigos.forEach(i=>{if(Math.hypot(i.x-jogador.x,i.y-jogador.y)<95+armas.aura*18)machucar(i,armas.aura)})}
+x.save();x.scale(zoom,zoom);let t=(balanca+100)/200,g=x.createLinearGradient(0,0,0,VH);g.addColorStop(0,'rgb('+Math.round(105+t*75)+','+Math.round(185-t*140)+','+Math.round(95-t*55)+')');g.addColorStop(1,'rgb('+Math.round(65+t*65)+','+Math.round(140-t*105)+','+Math.round(60-t*30)+')');x.fillStyle=g;x.fillRect(0,0,VW,VH);
+x.strokeStyle='rgba(255,255,255,.10)';x.lineWidth=2;for(let i=-(camX%120);i<VW;i+=120){x.beginPath();x.moveTo(i,0);x.lineTo(i,VH);x.stroke()}for(let i=-(camY%120);i<VH;i+=120){x.beginPath();x.moveTo(0,i);x.lineTo(VW,i);x.stroke()}
+detalhes.forEach(d=>{let px=d.x-camX,py=d.y-camY;if(px<-30||px>VW+30||py<-30||py>VH+30)return;if(balanca>40){x.font='20px Arial';x.fillText(d.t<.5?'🪨':'🔥',px,py)}else if(d.t<.45){x.strokeStyle='rgba(20,90,20,.55)';x.lineWidth=2;x.beginPath();x.moveTo(px,py);x.lineTo(px-4,py-11);x.moveTo(px+5,py);x.lineTo(px+8,py-13);x.stroke()}else if(d.t<.75){x.font='17px Arial';x.fillText('🌼',px-8,py+6)}else{x.fillStyle='rgba(120,120,120,.8)';x.beginPath();x.ellipse(px,py,11,7,0,0,7);x.fill()}});
+x.strokeStyle='#8b0000';x.lineWidth=14;x.strokeRect(-camX,-camY,MUNDO,MUNDO);
+arvores.forEach(a=>{let px=a.x-camX,py=a.y-camY;if(px<-70||px>VW+70||py<-70||py>VH+70)return;x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.ellipse(px,py+22*a.s,28*a.s,9*a.s,0,0,7);x.fill();if(balanca>40){x.font=(40*a.s)+'px Arial';x.fillText('🔥',px-20,py+15)}else if(balanca<-40){x.font=(36*a.s)+'px Arial';x.fillText('🌸',px-18,py+12)}else{x.fillStyle='#6b4423';x.fillRect(px-5,py,10,24*a.s);x.fillStyle='#145a14';x.beginPath();x.arc(px,py-12*a.s,28*a.s,0,7);x.fill();x.fillStyle='#1e7a1e';x.beginPath();x.arc(px-11,py-24*a.s,19*a.s,0,7);x.fill();x.fillStyle='#2e9e2e';x.beginPath();x.arc(px+9,py-28*a.s,15*a.s,0,7);x.fill()}});
+if(armas.aura){x.fillStyle=lado=='anjo'?'rgba(255,230,120,.22)':'rgba(255,80,0,.25)';x.beginPath();x.arc(jogador.x-camX,jogador.y-camY,95+armas.aura*18,0,7);x.fill()}
+baus=baus.filter(b=>{x.shadowBlur=18;x.shadowColor='gold';x.font='46px Arial';x.fillText('🧰',b.x-camX-23,b.y-camY+18+Math.sin(Date.now()/220)*4);x.shadowBlur=0;if(Math.hypot(b.x-jogador.x,b.y-jogador.y)<55){abrirBau();return false}return true});
+drops=drops.filter(d=>{x.font='30px Arial';x.fillStyle=d.tipo=='ouro'?'gold':'#fff';x.fillText(d.tipo=='ouro'?'●':d.tipo=='pocao'?'🧪':'📜',d.x-camX-15,d.y-camY+10+Math.sin(Date.now()/250+d.x)*3);if(Math.hypot(d.x-jogador.x,d.y-jogador.y)<48){if(d.tipo=='ouro'){mochila.ouro+=3;numeros.push({x:d.x,y:d.y-30,txt:'+3 ouro',life:40})}if(d.tipo=='pocao'){let msg=pegarPocao();numeros.push({x:d.x,y:d.y-30,txt:msg,life:45})}if(d.tipo=='pergaminho'){mochila.pergaminho++;xp+=2;numeros.push({x:d.x,y:d.y-30,txt:'+XP',life:40});if(xp>=xpPrecisa){xp-=xpPrecisa;nivel++;xpPrecisa+=7;subirNivel()}}som(1320,.1,'sine',.06);return false}return true});
+gemas=gemas.filter(gm=>{let d=Math.hypot(gm.x-jogador.x,gm.y-jogador.y);if(d<ima){gm.x+=(jogador.x-gm.x)*.18;gm.y+=(jogador.y-gm.y)*.18}if(d<38){xp++;if(Date.now()-ultimaGema<450)comboGema++;else comboGema=0;ultimaGema=Date.now();som(950+Math.min(comboGema,18)*55,.07,'sine',.035);if(xp>=xpPrecisa){xp=0;nivel++;xpPrecisa+=7;subirNivel()}return false}x.shadowBlur=10;x.shadowColor='#33ccff';x.fillStyle='#33ccff';x.save();x.translate(gm.x-camX,gm.y-camY+Math.sin(Date.now()/250+gm.x)*3);x.rotate(Date.now()/300);x.fillRect(-7,-7,14,14);x.restore();x.shadowBlur=0;return true});
+balas=balas.filter(b=>Math.hypot(b.x-jogador.x,b.y-jogador.y)<alcance);
+balas.forEach(b=>{b.x+=b.vx;b.y+=b.vy;particulas.push({x:b.x,y:b.y,vx:0,vy:0,life:10,pequena:true});if(armaInicial=='arco'){x.save();x.translate(b.x-camX,b.y-camY);x.rotate(b.ang);x.strokeStyle='#8b5a2b';x.lineWidth=4;x.beginPath();x.moveTo(-16,0);x.lineTo(16,0);x.stroke();x.fillStyle=evoluida?'#ffff66':pedras.fogo?'#ff6600':pedras.raio?'#ffff66':pedras.gelo?'#99e6ff':'#ddd';x.beginPath();x.moveTo(16,-6);x.lineTo(27,0);x.lineTo(16,6);x.fill();x.fillStyle='#e33';x.fillRect(-20,-7,9,5);x.fillRect(-20,2,9,5);x.restore()}else{x.shadowBlur=18;x.shadowColor=evoluida?'#99e6ff':'#c44dff';x.fillStyle=evoluida?'#cceeff':pedras.fogo?'#ff8833':pedras.gelo?'#99e6ff':'#e08cff';x.beginPath();x.arc(b.x-camX,b.y-camY,evoluida?17:13,0,7);x.fill();x.shadowBlur=0}});
+cortes=cortes.filter(ct=>{let progresso=1-ct.life/13;x.save();x.translate(jogador.x-camX,jogador.y-camY);x.fillStyle=evoluida?'rgba(255,140,50,'+(0.5*(1-progresso))+')':'rgba(190,240,255,'+(0.42*(1-progresso))+')';x.beginPath();x.moveTo(0,0);x.arc(0,0,ct.raio,ct.ang-ct.largura,ct.ang+ct.largura);x.closePath();x.fill();x.strokeStyle='rgba(255,255,255,'+(0.95*(1-progresso))+')';x.lineWidth=7;x.beginPath();x.arc(0,0,ct.raio-8,ct.ang-ct.largura+progresso*ct.largura*1.4,ct.ang-ct.largura+progresso*ct.largura*1.4+.55);x.stroke();let angEspada=ct.ang-ct.largura+progresso*ct.largura*2;x.translate(Math.cos(angEspada)*72,Math.sin(angEspada)*72);x.rotate(angEspada+.8);x.font='42px Arial';x.fillText(evoluida?'🔥':'🗡️',-21,15);x.restore();return --ct.life>0});
+tirosInimigo=tirosInimigo.filter(b=>Math.hypot(b.x-jogador.x,b.y-jogador.y)<900);
+tirosInimigo.forEach(b=>{b.x+=b.vx;b.y+=b.vy;x.shadowBlur=12;x.shadowColor=lado=='anjo'?'#76ff03':'gold';x.fillStyle=lado=='anjo'?'#b2ff59':'#fff59d';x.beginPath();x.arc(b.x-camX,b.y-camY,10,0,7);x.fill();x.shadowBlur=0;if(Math.hypot(b.x-jogador.x,b.y-jogador.y)<38&&Date.now()>invencivelAte){b.x=-9999;tomarDano(12)}});
+angOrbita+=.045;let orbitas=[];if(armas.orbita)for(let i=0;i<armas.orbita+1;i++){let ang=angOrbita+i*6.28/(armas.orbita+1);orbitas.push({x:jogador.x+Math.cos(ang)*95,y:jogador.y+Math.sin(ang)*95})}
+inimigos=inimigos.filter(i=>!i.morto);
+inimigos.forEach(i=>{if(Date.now()<i.queimandoAte&&Date.now()-i.ultQueima>500){i.ultQueima=Date.now();machucar(i,pedras.fogo*2*(evoluida?2:1))}i.x+=i.empurraX;i.y+=i.empurraY;i.empurraX*=.78;i.empurraY*=.78;let dist=Math.hypot(jogador.x-i.x,jogador.y-i.y);let ang=Math.atan2(jogador.y-i.y,jogador.x-i.x);let velI=i.vel*(Date.now()<i.lentoAte?.45:1);if(i.tipo=='cuspidor'&&dist<300){if(Date.now()-i.ultCuspe>2100){i.ultCuspe=Date.now();tirosInimigo.push({x:i.x,y:i.y,vx:Math.cos(ang)*5.2,vy:Math.sin(ang)*5.2});som(420,.12,'sine',.05)}}else{i.x+=Math.cos(ang)*velI;i.y+=Math.sin(ang)*velI}desenhaMob(i,i.x-camX,i.y-camY);if(Date.now()<i.queimandoAte){x.font='26px Arial';x.fillText('🔥',i.x-camX-13,i.y-camY-46)}if(i.chefao||i.final||i.tipo=='tanque'){x.fillStyle='#400';x.fillRect(i.x-camX-45,i.y-camY-92,90,11);x.fillStyle='#f00';x.fillRect(i.x-camX-45,i.y-camY-92,90*Math.max(0,i.vida/i.vidaMax),11)}balas.forEach(b=>{if(Math.hypot(b.x-i.x,b.y-i.y)<(i.final?75:i.chefao||i.tipo=='tanque'?52:32)){b.x=-9999;machucar(i,dano+armas.principal-1,true);if(armaInicial=='cajado'){som(200,.2,'sawtooth',.08);tremor=Math.max(tremor,4);inimigos.forEach(o=>{if(o!==i&&Math.hypot(o.x-i.x,o.y-i.y)<(evoluida?150:105))machucar(o,Math.ceil((dano+armas.principal)/2),true)})}}});orbitas.forEach(o=>{if(Math.hypot(o.x-i.x,o.y-i.y)<42&&Date.now()-i.ultOrb>450){i.ultOrb=Date.now();machucar(i,2+armas.orbita)}});if(dist<52&&Date.now()>invencivelAte)tomarDano(i.final?30:i.tipo=='tanque'?18:10)});
+orbitas.forEach(o=>desenhaBumerangue(o.x-camX,o.y-camY));
+raios=raios.filter(r=>{x.strokeStyle='#ffff66';x.lineWidth=5;x.beginPath();x.moveTo(r.x-camX,r.y-camY-260);x.lineTo(r.x-camX-18,r.y-camY-130);x.lineTo(r.x-camX+14,r.y-camY-120);x.lineTo(r.x-camX,r.y-camY);x.stroke();return --r.life>0});
+particulas=particulas.filter(p=>{p.x+=p.vx;p.y+=p.vy;x.fillStyle='rgba(255,220,80,'+(p.life/24)+')';x.beginPath();x.arc(p.x-camX,p.y-camY,p.pequena?3:5,0,7);x.fill();return --p.life>0});
+numeros=numeros.filter(n=>{n.y-=1.1;x.font='bold 21px Arial';x.textAlign='center';x.strokeStyle='rgba(0,0,0,.75)';x.lineWidth=4;x.strokeText(n.txt,n.x-camX,n.y-camY);x.fillStyle='#ffe27a';x.fillText(n.txt,n.x-camX,n.y-camY);x.textAlign='left';return --n.life>0});
+if(Math.abs(balanca)>=100&&!chefaoFinal){chefaoFinal=true;nasce(true);som(98,.8,'sawtooth',.15);tremor=14;aviso(lado=='anjo'?'👹 "Quer dar uma de certinho, né? Você vai tomar umas chineladas hoje"':'🕊️ "Quer dar uma de certinho, né? Você vai tomar umas chineladas hoje"','rgba(120,0,0,.92)',5500)}
+if(Date.now()>invencivelAte||Math.floor(Date.now()/120)%2==0)desenha(jogador.x-camX,jogador.y-camY,lado);
+x.fillStyle='#400';x.fillRect(jogador.x-camX-35,jogador.y-camY+52,70,9);x.fillStyle=vida<vidaMax*.3?'#f00':'#4f4';x.fillRect(jogador.x-camX-35,jogador.y-camY+52,70*Math.max(0,vida/vidaMax),9);
+let nuvemX=((Date.now()/90)%(VW+400))-200;x.fillStyle='rgba(255,255,255,.20)';x.beginPath();x.ellipse(nuvemX,80,95,26,0,0,7);x.fill();x.beginPath();x.ellipse(nuvemX+55,62,65,22,0,0,7);x.fill();x.restore();
+x.fillStyle='rgba(0,0,0,.6)';x.fillRect(800,10,150,150);x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(800,10,150,150);x.fillStyle='#f00';inimigos.forEach(i=>x.fillRect(800+i.x/MUNDO*150,10+i.y/MUNDO*150,4,4));x.fillStyle='#fff';x.fillRect(800+jogador.x/MUNDO*150-3,10+jogador.y/MUNDO*150-3,7,7);x.fillStyle='gold';baus.forEach(b=>x.fillRect(800+b.x/MUNDO*150-3,10+b.y/MUNDO*150-3,7,7));
+let min=Math.floor(tempo/60),seg=Math.floor(tempo%60);
+document.getElementById('hud').textContent='❤️ '+vida+'/'+vidaMax+' | 🛡️ '+(defesa+bonusBalanca().def)+' | ⭐ Nível '+nivel+' | ouro '+mochila.ouro+' | 🧪 '+mochila.pocao+' | ⏱️ '+min+':'+(seg<10?'0':'')+seg+' | 👹 '+mortos+' | '+(evoluida?'🌟 '+RECEITA[armaInicial].nome:balanca<-40?'☁️ Virando CÉU':balanca>40?'🔥 Virando INFERNO':'⚖️ Equilíbrio');
+document.getElementById('marca').style.left=((balanca+100)/200*592)+'px';document.getElementById('xpfill').style.width=(xp/xpPrecisa*100)+'%';
+if(vida<=0&&comecou){pausado=true;comecou=false;som(80,1,'sawtooth',.12);mostrarFim()}}
+atualizarInventario();
+jogo();
+</script></body></html>
